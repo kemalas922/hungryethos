@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hungry Ethos</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      text-align: center;
+      background-color: #87cefa;
+    }
+
+    h1 {
+      margin-top: 10px;
+      color: #fff;
+      text-shadow: 2px 2px #000;
+    }
+
+    #game {
+      width: 800px;
+      height: 500px;
+      margin: auto;
+      background: url('https://i.imgur.com/dZsO8bp.jpg') no-repeat center/cover;
+      position: relative;
+      overflow: hidden;
+      border: 5px solid #222;
+      border-radius: 10px;
+    }
+
+    #shark {
+      width: 80px;
+      height: 50px;
+      background: url('https://i.imgur.com/NxUzU5R.png') no-repeat center/contain;
+      background-size: contain;
+      position: absolute;
+      top: 200px;
+      left: 50px;
+    }
+
+    .fish {
+      width: 40px;
+      height: 30px;
+      background: url('https://cryptologos.cc/logos/ethereum-eth-logo.png') no-repeat center/contain;
+      background-size: contain;
+      position: absolute;
+    }
+
+    .bomb {
+      width: 30px;
+      height: 40px;
+      background: url('https://i.imgur.com/6QIMSuN.png') no-repeat center/contain;
+      background-size: contain;
+      position: absolute;
+    }
+
+    #score {
+      color: white;
+      font-size: 24px;
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      z-index: 10;
+      text-shadow: 1px 1px #000;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐋 Hungry Ethos</h1>
+  <div id="game">
+    <div id="shark"></div>
+    <div id="score">Score: 0</div>
+  </div>
+
+  <script>
+    const shark = document.getElementById('shark');
+    const game = document.getElementById('game');
+    const scoreDisplay = document.getElementById('score');
+
+    let score = 0;
+    let eaten = 0;
+    let fishCounterForBomb = getRandomInt(20, 30);
+
+    // Movement
+    document.addEventListener('keydown', moveShark);
+
+    function moveShark(e) {
+      const top = parseInt(window.getComputedStyle(shark).top);
+      const left = parseInt(window.getComputedStyle(shark).left);
+
+      if (e.key === 'ArrowUp' && top > 0) shark.style.top = top - 20 + 'px';
+      if (e.key === 'ArrowDown' && top < game.clientHeight - 50) shark.style.top = top + 20 + 'px';
+      if (e.key === 'ArrowLeft' && left > 0) shark.style.left = left - 20 + 'px';
+      if (e.key === 'ArrowRight' && left < game.clientWidth - 80) shark.style.left = left + 20 + 'px';
+    }
+
+    // Spawn fish
+    setInterval(spawnFish, 1500);
+
+    function spawnFish() {
+      const fish = document.createElement('div');
+      fish.classList.add('fish');
+      fish.style.top = Math.random() * (game.clientHeight - 30) + 'px';
+      fish.style.left = game.clientWidth + 'px';
+
+      game.appendChild(fish);
+
+      const move = setInterval(() => {
+        let left = parseInt(fish.style.left);
+        if (left < -40) {
+          clearInterval(move);
+          fish.remove();
+        } else {
+          fish.style.left = left - 4 + 'px';
+
+          if (isColliding(shark, fish)) {
+            clearInterval(move);
+            fish.remove();
+            score++;
+            eaten++;
+            scoreDisplay.innerText = `Score: ${score}`;
+
+            if (eaten >= fishCounterForBomb) {
+              spawnBomb();
+              eaten = 0;
+              fishCounterForBomb = getRandomInt(20, 30);
+            }
+          }
+        }
+      }, 20);
+    }
+
+    // Bomb logic
+    function spawnBomb() {
+      const bomb = document.createElement('div');
+      bomb.classList.add('bomb');
+      bomb.style.left = Math.random() * (game.clientWidth - 30) + 'px';
+      bomb.style.top = '-40px';
+      game.appendChild(bomb);
+
+      const drop = setInterval(() => {
+        let top = parseInt(bomb.style.top);
+        if (top > game.clientHeight) {
+          clearInterval(drop);
+          bomb.remove();
+        } else {
+          bomb.style.top = top + 5 + 'px';
+        }
+      }, 30);
+    }
+
+    function isColliding(a, b) {
+      const aRect = a.getBoundingClientRect();
+      const bRect = b.getBoundingClientRect();
+
+      return !(
+        aRect.top > bRect.bottom ||
+        aRect.bottom < bRect.top ||
+        aRect.right < bRect.left ||
+        aRect.left > bRect.right
+      );
+    }
+
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1) + min);
+    }
+  </script>
+</body>
+</html>
